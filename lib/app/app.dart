@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:medication_tracker/features/inventory/application/app_state_controller.dart';
 import 'package:medication_tracker/features/inventory/presentation/pages/home_page.dart';
 import 'package:medication_tracker/features/inventory/presentation/pages/profile_page.dart';
+import 'package:medication_tracker/core/localization/app_localizations.dart';
 
 class MedicationApp extends ConsumerWidget {
   const MedicationApp({super.key});
@@ -14,7 +15,7 @@ class MedicationApp extends ConsumerWidget {
     final language = ref.watch(appStateProvider.select((s) => s.language));
 
     return MaterialApp(
-      title: 'Medication Tracker',
+      onGenerateTitle: (ctx) => AppLocalizations.of(ctx).t('stockCounter'),
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
@@ -28,6 +29,7 @@ class MedicationApp extends ConsumerWidget {
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
+        AppLocalizations.delegate,
       ],
       home: const _RootScaffold(),
     );
@@ -54,16 +56,16 @@ class _RootScaffoldState extends State<_RootScaffold> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: const [
+        destinations: [
           NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Home',
+            icon: const Icon(Icons.home_outlined),
+            selectedIcon: const Icon(Icons.home),
+            label: AppLocalizations.of(context).t('home'),
           ),
           NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
-            label: 'Profile',
+            icon: const Icon(Icons.person_outline),
+            selectedIcon: const Icon(Icons.person),
+            label: AppLocalizations.of(context).t('profile'),
           ),
         ],
       ),

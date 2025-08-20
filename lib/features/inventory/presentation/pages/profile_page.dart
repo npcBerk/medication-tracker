@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:medication_tracker/features/inventory/application/app_state_controller.dart';
 import 'package:medication_tracker/features/inventory/domain/models/product.dart';
+import 'package:medication_tracker/core/localization/app_localizations.dart';
 
 class ProfilePage extends ConsumerStatefulWidget {
   const ProfilePage({super.key});
@@ -30,11 +31,12 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     final state = ref.watch(appStateProvider);
     final products = state.products;
 
+    final t = AppLocalizations.of(context);
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
       children: [
         Text(
-          'Product Management',
+          t.t('productManagement'),
           style: Theme.of(context).textTheme.titleLarge,
         ),
         const SizedBox(height: 8),
@@ -44,7 +46,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               : () => _openAddProductDialog(context),
           icon: const Icon(Icons.add),
           label: Text(
-            'Add Product ${products.length >= 20 ? "(Limit Reached)" : ""}',
+            '${t.t('addProduct')} ${products.length >= 20 ? t.t('limitReached') : ''}',
           ),
         ),
         const SizedBox(height: 8),
@@ -70,46 +72,69 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
           ),
 
         const SizedBox(height: 16),
-        Text('Notes', style: Theme.of(context).textTheme.titleLarge),
+        Text(t.t('notes'), style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 8),
         TextField(
           controller: _notesCtrl,
           maxLength: 1000,
           maxLines: 4,
-          decoration: const InputDecoration(
-            border: OutlineInputBorder(),
-            hintText: 'Add your notes here...',
+          decoration: InputDecoration(
+            border: const OutlineInputBorder(),
+            hintText: t.t('addNotesHere'),
           ),
           onChanged: (v) => ref.read(appStateProvider.notifier).updateNotes(v),
         ),
 
         const SizedBox(height: 16),
-        Text('Settings', style: Theme.of(context).textTheme.titleLarge),
+        Text(t.t('settings'), style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 8),
 
         // Reminder Days
         ListTile(
           leading: const Icon(Icons.notifications_none),
-          title: const Text('Low Stock Reminders'),
-          subtitle: const Text('Show alerts when products will run out in:'),
+          title: Text(t.t('lowStockReminders')),
+          subtitle: Text(t.t('showAlertsWhen')),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8.0),
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: OutlinedButton.icon(
+              onPressed: () async {
+                await ref
+                    .read(appStateProvider.notifier)
+                    .requestNotificationPermission();
+              },
+              icon: Icon(
+                state.notifications.permissionGranted
+                    ? Icons.check_circle
+                    : Icons.notifications_active_outlined,
+              ),
+              label: Text(
+                state.notifications.permissionGranted
+                    ? t.t('permissionGranted')
+                    : t.t('allowNotifications'),
+              ),
+            ),
+          ),
         ),
         Wrap(
           spacing: 8,
           children: [
             ChoiceChip(
-              label: const Text('7 days'),
+              label: Text(t.t('oneWeekBefore')),
               selected: state.reminderDays == 7,
               onSelected: (_) =>
                   ref.read(appStateProvider.notifier).updateReminderDays(7),
             ),
             ChoiceChip(
-              label: const Text('5 days'),
+              label: Text(t.t('fiveDaysBefore')),
               selected: state.reminderDays == 5,
               onSelected: (_) =>
                   ref.read(appStateProvider.notifier).updateReminderDays(5),
             ),
             ChoiceChip(
-              label: const Text('3 days'),
+              label: Text(t.t('threeDaysBefore')),
               selected: state.reminderDays == 3,
               onSelected: (_) =>
                   ref.read(appStateProvider.notifier).updateReminderDays(3),
@@ -122,20 +147,22 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         // Language
         ListTile(
           leading: const Icon(Icons.language),
-          title: const Text('Language'),
-          subtitle: Text(state.language == 'en' ? 'English' : 'Turkish'),
+          title: Text(t.t('language')),
+          subtitle: Text(
+            state.language == 'en' ? t.t('english') : t.t('turkish'),
+          ),
         ),
         Wrap(
           spacing: 8,
           children: [
             ChoiceChip(
-              label: const Text('English'),
+              label: Text(t.t('english')),
               selected: state.language == 'en',
               onSelected: (_) =>
                   ref.read(appStateProvider.notifier).updateLanguage('en'),
             ),
             ChoiceChip(
-              label: const Text('Türkçe'),
+              label: Text(t.t('turkish')),
               selected: state.language == 'tr',
               onSelected: (_) =>
                   ref.read(appStateProvider.notifier).updateLanguage('tr'),
@@ -149,7 +176,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         SwitchListTile(
           value: state.isDarkMode,
           onChanged: (_) => ref.read(appStateProvider.notifier).toggleTheme(),
-          title: const Text('Dark Mode'),
+          title: Text(t.t('darkMode')),
           secondary: const Icon(Icons.dark_mode_outlined),
         ),
 
@@ -158,14 +185,14 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         // Notification settings (izin/mode/toggles) — yerel bildirim entegrasyonundan sonra aktifleşecek
         ListTile(
           leading: const Icon(Icons.notifications_active_outlined),
-          title: const Text('Notification Settings'),
+          title: Text(t.t('notificationSettings')),
           subtitle: Text('Mode: ${state.notifications.mode}'),
         ),
         Wrap(
           spacing: 8,
           children: [
             ChoiceChip(
-              label: const Text('Sound'),
+              label: Text(t.t('sound')),
               selected: state.notifications.mode == 'sound',
               onSelected: (_) => ref
                   .read(appStateProvider.notifier)
@@ -174,7 +201,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                   ),
             ),
             ChoiceChip(
-              label: const Text('Silent'),
+              label: Text(t.t('silent')),
               selected: state.notifications.mode == 'silent',
               onSelected: (_) => ref
                   .read(appStateProvider.notifier)
@@ -183,7 +210,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                   ),
             ),
             ChoiceChip(
-              label: const Text('Off'),
+              label: Text(t.t('off')),
               selected: state.notifications.mode == 'off',
               onSelected: (_) => ref
                   .read(appStateProvider.notifier)
@@ -202,7 +229,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     .updateNotificationSettings(
                       state.notifications.copyWith(lowStockEnabled: v),
                     ),
-          title: const Text('Low Stock Reminders'),
+          title: Text(t.t('lowStockReminders')),
         ),
         SwitchListTile(
           value: state.notifications.stockControlTimeEnabled,
@@ -213,7 +240,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     .updateNotificationSettings(
                       state.notifications.copyWith(stockControlTimeEnabled: v),
                     ),
-          title: const Text('Stock Control Time Notifications'),
+          title: Text(t.t('stockControlTimeNotifications')),
         ),
       ],
     );
@@ -224,41 +251,44 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     final qtyCtrl = TextEditingController();
     final dailyCtrl = TextEditingController();
     final timeCtrls = List.generate(4, (_) => TextEditingController());
+    final t = AppLocalizations.of(context);
 
     await showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Add New Product'),
+        title: Text(t.t('addNewProduct')),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
-                decoration: const InputDecoration(labelText: 'Product Name'),
+                decoration: InputDecoration(labelText: t.t('productName')),
                 controller: nameCtrl,
               ),
               TextField(
-                decoration: const InputDecoration(
-                  labelText: 'Quantity (1–500)',
+                decoration: InputDecoration(
+                  labelText: t.t('productQuantityRange'),
                 ),
                 controller: qtyCtrl,
                 keyboardType: TextInputType.number,
               ),
               TextField(
-                decoration: const InputDecoration(
-                  labelText: 'Daily Decrease (1–500)',
+                decoration: InputDecoration(
+                  labelText: t.t('dailyDecreaseAmount'),
                 ),
                 controller: dailyCtrl,
                 keyboardType: TextInputType.number,
               ),
               const SizedBox(height: 8),
-              const Align(
+              Align(
                 alignment: Alignment.centerLeft,
-                child: Text('Stock Control Times (Optional)'),
+                child: Text(t.t('stockControlTimes')),
               ),
               for (int i = 0; i < 4; i++)
                 TextField(
-                  decoration: InputDecoration(labelText: 'HH:MM (${i + 1})'),
+                  decoration: InputDecoration(
+                    labelText: '${t.t('control')} ${i + 1}',
+                  ),
                   controller: timeCtrls[i],
                 ),
             ],
@@ -267,7 +297,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(t.t('cancel')),
           ),
           FilledButton(
             onPressed: () {
@@ -289,7 +319,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                   );
               Navigator.pop(context);
             },
-            child: const Text('Add Product'),
+            child: Text(t.t('addProduct')),
           ),
         ],
       ),
@@ -309,41 +339,44 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         text: i < p.stockControlTimes.length ? p.stockControlTimes[i] : '',
       ),
     );
+    final t = AppLocalizations.of(context);
 
     await showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Edit Product'),
+        title: Text(t.t('editProduct')),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
-                decoration: const InputDecoration(labelText: 'Product Name'),
+                decoration: InputDecoration(labelText: t.t('productName')),
                 controller: nameCtrl,
               ),
               TextField(
-                decoration: const InputDecoration(
-                  labelText: 'Quantity (1–500)',
+                decoration: InputDecoration(
+                  labelText: t.t('productQuantityRange'),
                 ),
                 controller: qtyCtrl,
                 keyboardType: TextInputType.number,
               ),
               TextField(
-                decoration: const InputDecoration(
-                  labelText: 'Daily Decrease (1–500)',
+                decoration: InputDecoration(
+                  labelText: t.t('dailyDecreaseAmount'),
                 ),
                 controller: dailyCtrl,
                 keyboardType: TextInputType.number,
               ),
               const SizedBox(height: 8),
-              const Align(
+              Align(
                 alignment: Alignment.centerLeft,
-                child: Text('Stock Control Times (Optional)'),
+                child: Text(t.t('stockControlTimes')),
               ),
               for (int i = 0; i < 4; i++)
                 TextField(
-                  decoration: InputDecoration(labelText: 'HH:MM (${i + 1})'),
+                  decoration: InputDecoration(
+                    labelText: '${t.t('control')} ${i + 1}',
+                  ),
                   controller: timeCtrls[i],
                 ),
             ],
@@ -352,7 +385,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(t.t('cancel')),
           ),
           FilledButton(
             onPressed: () {
@@ -375,7 +408,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                   );
               Navigator.pop(context);
             },
-            child: const Text('Save Changes'),
+            child: Text(t.t('saveChanges')),
           ),
         ],
       ),

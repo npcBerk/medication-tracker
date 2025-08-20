@@ -6,6 +6,8 @@ import 'package:medication_tracker/core/storage/shared_prefs_storage.dart';
 import 'package:medication_tracker/features/inventory/domain/models/app_state.dart';
 import 'package:medication_tracker/features/inventory/domain/models/notification_settings.dart';
 import 'package:medication_tracker/features/inventory/domain/models/product.dart';
+import 'package:medication_tracker/features/inventory/application/notification_planner.dart';
+import 'package:medication_tracker/core/notifications/notification_service.dart';
 
 final appStateProvider = StateNotifierProvider<AppStateController, AppState>((
   ref,
@@ -37,10 +39,24 @@ class AppStateController extends StateNotifier<AppState> {
       const Duration(hours: 1),
       (_) => _applyDailyDecrementIfNeeded(),
     );
+
+    // Plan notifications initially
+    await NotificationPlanner(NotificationService()).replan(state);
   }
 
   Future<void> _persist() async {
     await storage.writeAppState(state.toMap());
+    // Replan notifications on any state change relevant for notifications
+    await NotificationPlanner(NotificationService()).replan(state);
+  }
+
+  Future<bool> requestNotificationPermission() async {
+    final bool granted = await NotificationService().requestPermission();
+    state = state.copyWith(
+      notifications: state.notifications.copyWith(permissionGranted: granted),
+    );
+    await _persist();
+    return granted;
   }
 
   Future<void> _applyDailyDecrementIfNeeded() async {
