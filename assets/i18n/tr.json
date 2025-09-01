@@ -59,11 +59,14 @@
   "notificationSettings": "Bildirim Ayarları",
   "notificationPermissions": "Bildirim İzinleri",
   "enableNotifications": "Uygulama kapalıyken bile görünebilecek bildirimleri etkinleştir",
+  "enableNotificationsDescription": "Uygulama kapalıyken bile görünebilecek bildirimleri etkinleştir",
   "permissionDescription": "Bildirimlerin cihazınıza gönderilmesine izin verin",
+  "allowNotificationsDescription": "Bildirimlerin cihazınıza gönderilmesine izin verin",
   "allowNotifications": "Bildirimlere İzin Ver",
   "permissionGranted": "İzin Verildi",
   "permissionDenied": "İzin Verilmedi",
   "notificationModes": "Bildirim Modları",
+  "notificationTypes": "Bildirim Türleri",
   "sound": "Sesli",
   "silent": "Sessiz",
   "off": "Kapalı",
@@ -77,7 +80,10 @@
   "validTimeFormat": "Lütfen SS:DD formatında geçerli bir zaman girin",
   "stock": "Stok",
   "daily": "Günlük",
-  "moreTimes": "tane daha"
+  "moreTimes": "tane daha",
+  "fillProductDetails": "Ürün detaylarını doldurarak envanter takip sisteminize ekleyin.",
+  "notifyBeforeTimes": "Bu zamanlardan 30 saniye önce bildirileceksiniz",
+  "itEndsIn": "bitiyor"
 }
 
 

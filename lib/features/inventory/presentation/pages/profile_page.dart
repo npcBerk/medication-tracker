@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:medication_tracker/features/inventory/application/app_state_controller.dart';
 import 'package:medication_tracker/features/inventory/domain/models/product.dart';
 import 'package:medication_tracker/core/localization/app_localizations.dart';
+import 'package:medication_tracker/features/inventory/presentation/widgets/add_product_dialog.dart';
 
 class ProfilePage extends ConsumerStatefulWidget {
   const ProfilePage({super.key});
@@ -13,6 +14,7 @@ class ProfilePage extends ConsumerStatefulWidget {
 
 class _ProfilePageState extends ConsumerState<ProfilePage> {
   final TextEditingController _notesCtrl = TextEditingController();
+  final int noteCharLimit = 1000;
 
   @override
   void initState() {
@@ -30,303 +32,449 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   Widget build(BuildContext context) {
     final state = ref.watch(appStateProvider);
     final products = state.products;
-
     final t = AppLocalizations.of(context);
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-      children: [
-        Text(
-          t.t('productManagement'),
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-        const SizedBox(height: 8),
-        FilledButton.icon(
-          onPressed: products.length >= 20
-              ? null
-              : () => _openAddProductDialog(context),
-          icon: const Icon(Icons.add),
-          label: Text(
-            '${t.t('addProduct')} ${products.length >= 20 ? t.t('limitReached') : ''}',
-          ),
-        ),
-        const SizedBox(height: 8),
-        for (final p in products)
-          Card(
-            child: ListTile(
-              title: Text(p.name),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    onPressed: () => _openEditProductDialog(context, p),
-                    icon: const Icon(Icons.edit_outlined),
-                  ),
-                  IconButton(
-                    onPressed: () =>
-                        ref.read(appStateProvider.notifier).deleteProduct(p.id),
-                    icon: const Icon(Icons.delete_outline),
-                  ),
-                ],
-              ),
-            ),
-          ),
 
-        const SizedBox(height: 16),
-        Text(t.t('notes'), style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: 8),
-        TextField(
-          controller: _notesCtrl,
-          maxLength: 1000,
-          maxLines: 4,
-          decoration: InputDecoration(
-            border: const OutlineInputBorder(),
-            hintText: t.t('addNotesHere'),
-          ),
-          onChanged: (v) => ref.read(appStateProvider.notifier).updateNotes(v),
-        ),
-
-        const SizedBox(height: 16),
-        Text(t.t('settings'), style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: 8),
-
-        // Reminder Days
-        ListTile(
-          leading: const Icon(Icons.notifications_none),
-          title: Text(t.t('lowStockReminders')),
-          subtitle: Text(t.t('showAlertsWhen')),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8.0),
-          child: Align(
-            alignment: Alignment.centerRight,
-            child: OutlinedButton.icon(
-              onPressed: () async {
-                await ref
-                    .read(appStateProvider.notifier)
-                    .requestNotificationPermission();
-              },
-              icon: Icon(
-                state.notifications.permissionGranted
-                    ? Icons.check_circle
-                    : Icons.notifications_active_outlined,
-              ),
-              label: Text(
-                state.notifications.permissionGranted
-                    ? t.t('permissionGranted')
-                    : t.t('allowNotifications'),
-              ),
-            ),
-          ),
-        ),
-        Wrap(
-          spacing: 8,
+    return Scaffold(
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ChoiceChip(
-              label: Text(t.t('oneWeekBefore')),
-              selected: state.reminderDays == 7,
-              onSelected: (_) =>
-                  ref.read(appStateProvider.notifier).updateReminderDays(7),
-            ),
-            ChoiceChip(
-              label: Text(t.t('fiveDaysBefore')),
-              selected: state.reminderDays == 5,
-              onSelected: (_) =>
-                  ref.read(appStateProvider.notifier).updateReminderDays(5),
-            ),
-            ChoiceChip(
-              label: Text(t.t('threeDaysBefore')),
-              selected: state.reminderDays == 3,
-              onSelected: (_) =>
-                  ref.read(appStateProvider.notifier).updateReminderDays(3),
-            ),
-          ],
-        ),
-
-        const Divider(height: 32),
-
-        // Language
-        ListTile(
-          leading: const Icon(Icons.language),
-          title: Text(t.t('language')),
-          subtitle: Text(
-            state.language == 'en' ? t.t('english') : t.t('turkish'),
-          ),
-        ),
-        Wrap(
-          spacing: 8,
-          children: [
-            ChoiceChip(
-              label: Text(t.t('english')),
-              selected: state.language == 'en',
-              onSelected: (_) =>
-                  ref.read(appStateProvider.notifier).updateLanguage('en'),
-            ),
-            ChoiceChip(
-              label: Text(t.t('turkish')),
-              selected: state.language == 'tr',
-              onSelected: (_) =>
-                  ref.read(appStateProvider.notifier).updateLanguage('tr'),
-            ),
-          ],
-        ),
-
-        const Divider(height: 32),
-
-        // Theme
-        SwitchListTile(
-          value: state.isDarkMode,
-          onChanged: (_) => ref.read(appStateProvider.notifier).toggleTheme(),
-          title: Text(t.t('darkMode')),
-          secondary: const Icon(Icons.dark_mode_outlined),
-        ),
-
-        const Divider(height: 32),
-
-        // Notification settings (izin/mode/toggles) — yerel bildirim entegrasyonundan sonra aktifleşecek
-        ListTile(
-          leading: const Icon(Icons.notifications_active_outlined),
-          title: Text(t.t('notificationSettings')),
-          subtitle: Text('Mode: ${state.notifications.mode}'),
-        ),
-        Wrap(
-          spacing: 8,
-          children: [
-            ChoiceChip(
-              label: Text(t.t('sound')),
-              selected: state.notifications.mode == 'sound',
-              onSelected: (_) => ref
-                  .read(appStateProvider.notifier)
-                  .updateNotificationSettings(
-                    state.notifications.copyWith(mode: 'sound'),
-                  ),
-            ),
-            ChoiceChip(
-              label: Text(t.t('silent')),
-              selected: state.notifications.mode == 'silent',
-              onSelected: (_) => ref
-                  .read(appStateProvider.notifier)
-                  .updateNotificationSettings(
-                    state.notifications.copyWith(mode: 'silent'),
-                  ),
-            ),
-            ChoiceChip(
-              label: Text(t.t('off')),
-              selected: state.notifications.mode == 'off',
-              onSelected: (_) => ref
-                  .read(appStateProvider.notifier)
-                  .updateNotificationSettings(
-                    state.notifications.copyWith(mode: 'off'),
-                  ),
-            ),
-          ],
-        ),
-        SwitchListTile(
-          value: state.notifications.lowStockEnabled,
-          onChanged: state.notifications.mode == 'off'
-              ? null
-              : (v) => ref
-                    .read(appStateProvider.notifier)
-                    .updateNotificationSettings(
-                      state.notifications.copyWith(lowStockEnabled: v),
+            // Product Management Card
+            Card(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+              margin: const EdgeInsets.only(bottom: 16),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.inbox, size: 20),
+                        const SizedBox(width: 8),
+                        Text(
+                          t.t('productManagement'),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        ),
+                        const Spacer(),
+                        Text(
+                          '${products.length}/20 ${t.t('products')}',
+                          style: TextStyle(color: Colors.grey[600]),
+                        ),
+                      ],
                     ),
-          title: Text(t.t('lowStockReminders')),
-        ),
-        SwitchListTile(
-          value: state.notifications.stockControlTimeEnabled,
-          onChanged: state.notifications.mode == 'off'
-              ? null
-              : (v) => ref
-                    .read(appStateProvider.notifier)
-                    .updateNotificationSettings(
-                      state.notifications.copyWith(stockControlTimeEnabled: v),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: TextButton.icon(
+                        style: TextButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          backgroundColor: Colors.black,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                        onPressed: products.length >= 20
+                            ? null
+                            : () => _openAddProductDialog(context),
+                        icon: const Icon(Icons.add),
+                        label: Text(t.t('addProduct')),
+                      ),
                     ),
-          title: Text(t.t('stockControlTimeNotifications')),
+                    const SizedBox(height: 16),
+                    Text(
+                      '${t.t('yourProducts')}:',
+                      style: const TextStyle(fontWeight: FontWeight.w500),
+                    ),
+                    const SizedBox(height: 8),
+                    ...products.map((product) {
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 12,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.grey[200],
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(child: Text(product.name)),
+                            IconButton(
+                              icon: const Icon(Icons.edit, size: 20),
+                              onPressed: () =>
+                                  _openEditProductDialog(context, product),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.delete, size: 20),
+                              onPressed: () => ref
+                                  .read(appStateProvider.notifier)
+                                  .deleteProduct(product.id),
+                            ),
+                          ],
+                        ),
+                      );
+                    }),
+                  ],
+                ),
+              ),
+            ),
+
+            // Notes Card
+            Card(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+              margin: const EdgeInsets.only(bottom: 16),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.note, size: 20),
+                        const SizedBox(width: 8),
+                        Text(
+                          t.t('notes'),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: _notesCtrl,
+                      maxLines: 4,
+                      maxLength: noteCharLimit,
+                      decoration: InputDecoration(
+                        hintText: t.t('addNotesHere'),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(6),
+                          borderSide: BorderSide.none,
+                        ),
+                        fillColor: Colors.grey[200],
+                        filled: true,
+                      ),
+                      onChanged: (v) =>
+                          ref.read(appStateProvider.notifier).updateNotes(v),
+                    ),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Text(
+                        '${_notesCtrl.text.length}/$noteCharLimit',
+                        style: const TextStyle(
+                          color: Colors.grey,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // Settings Card
+            Card(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+              margin: const EdgeInsets.only(bottom: 24),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.settings, size: 20),
+                        const SizedBox(width: 8),
+                        Text(
+                          t.t('settings'),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // Notification Settings Title
+                    Row(
+                      children: [
+                        const Icon(Icons.notifications, size: 18),
+                        const SizedBox(width: 4),
+                        Text(
+                          t.t('notificationSettings'),
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 8),
+
+                    Text(
+                      '${t.t('notificationPermissions')}\n'
+                      '${t.t('enableNotificationsDescription')}',
+                      style: TextStyle(color: Colors.grey[700]),
+                    ),
+
+                    const SizedBox(height: 8),
+
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      decoration: BoxDecoration(
+                        color: Colors.grey[200],
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            t.t('allowNotificationsDescription'),
+                            style: const TextStyle(fontSize: 14),
+                          ),
+                          TextButton(
+                            onPressed: () async {
+                              await ref
+                                  .read(appStateProvider.notifier)
+                                  .requestNotificationPermission();
+                            },
+                            child: Text(
+                              state.notifications.permissionGranted
+                                  ? t.t('permissionGranted')
+                                  : t.t('allowNotifications'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // Notification Modes
+                    Text(
+                      t.t('notificationModes'),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+
+                    const SizedBox(height: 8),
+
+                    Column(
+                      children: [
+                        RadioListTile<String>(
+                          title: Row(
+                            children: [
+                              const Icon(Icons.volume_up, size: 18),
+                              const SizedBox(width: 6),
+                              Text(t.t('sound')),
+                            ],
+                          ),
+                          value: 'sound',
+                          groupValue: state.notifications.mode,
+                          onChanged: (value) {
+                            ref
+                                .read(appStateProvider.notifier)
+                                .updateNotificationSettings(
+                                  state.notifications.copyWith(mode: value!),
+                                );
+                          },
+                        ),
+                        RadioListTile<String>(
+                          title: Row(
+                            children: [
+                              const Icon(Icons.volume_off, size: 18),
+                              const SizedBox(width: 6),
+                              Text(t.t('silent')),
+                            ],
+                          ),
+                          value: 'silent',
+                          groupValue: state.notifications.mode,
+                          onChanged: (value) {
+                            ref
+                                .read(appStateProvider.notifier)
+                                .updateNotificationSettings(
+                                  state.notifications.copyWith(mode: value!),
+                                );
+                          },
+                        ),
+                        RadioListTile<String>(
+                          title: Row(
+                            children: [
+                              const Icon(Icons.notifications_off, size: 18),
+                              const SizedBox(width: 6),
+                              Text(t.t('off')),
+                            ],
+                          ),
+                          value: 'off',
+                          groupValue: state.notifications.mode,
+                          onChanged: (value) {
+                            ref
+                                .read(appStateProvider.notifier)
+                                .updateNotificationSettings(
+                                  state.notifications.copyWith(mode: value!),
+                                );
+                          },
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // Notification Types
+                    Text(
+                      t.t('notificationTypes'),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+
+                    SwitchListTile(
+                      title: Text(t.t('lowStockReminders')),
+                      value: state.notifications.lowStockEnabled,
+                      onChanged: state.notifications.mode == 'off'
+                          ? null
+                          : (val) {
+                              ref
+                                  .read(appStateProvider.notifier)
+                                  .updateNotificationSettings(
+                                    state.notifications.copyWith(
+                                      lowStockEnabled: val,
+                                    ),
+                                  );
+                            },
+                    ),
+
+                    SwitchListTile(
+                      title: Text(t.t('stockControlTimeNotifications')),
+                      value: state.notifications.stockControlTimeEnabled,
+                      onChanged: state.notifications.mode == 'off'
+                          ? null
+                          : (val) {
+                              ref
+                                  .read(appStateProvider.notifier)
+                                  .updateNotificationSettings(
+                                    state.notifications.copyWith(
+                                      stockControlTimeEnabled: val,
+                                    ),
+                                  );
+                            },
+                    ),
+
+                    const Divider(),
+
+                    // Low Stock Reminders Options
+                    Text(
+                      t.t('lowStockReminders'),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    Text(
+                      t.t('showAlertsWhen'),
+                      style: TextStyle(color: Colors.grey[700]),
+                    ),
+
+                    RadioListTile<int>(
+                      title: Text(
+                        t.t('oneWeekBefore'),
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      value: 7,
+                      groupValue: state.reminderDays,
+                      onChanged: (value) {
+                        ref
+                            .read(appStateProvider.notifier)
+                            .updateReminderDays(value!);
+                      },
+                    ),
+
+                    RadioListTile<int>(
+                      title: Text(t.t('fiveDaysBefore')),
+                      value: 5,
+                      groupValue: state.reminderDays,
+                      onChanged: (value) {
+                        ref
+                            .read(appStateProvider.notifier)
+                            .updateReminderDays(value!);
+                      },
+                    ),
+
+                    RadioListTile<int>(
+                      title: Text(t.t('threeDaysBefore')),
+                      value: 3,
+                      groupValue: state.reminderDays,
+                      onChanged: (value) {
+                        ref
+                            .read(appStateProvider.notifier)
+                            .updateReminderDays(value!);
+                      },
+                    ),
+
+                    const Divider(),
+
+                    // Language Settings
+                    Text(
+                      t.t('language'),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    RadioListTile<String>(
+                      title: Text(t.t('english')),
+                      value: 'en',
+                      groupValue: state.language,
+                      onChanged: (val) {
+                        ref
+                            .read(appStateProvider.notifier)
+                            .updateLanguage(val!);
+                      },
+                    ),
+                    RadioListTile<String>(
+                      title: Text(t.t('turkish')),
+                      value: 'tr',
+                      groupValue: state.language,
+                      onChanged: (val) {
+                        ref
+                            .read(appStateProvider.notifier)
+                            .updateLanguage(val!);
+                      },
+                    ),
+
+                    const Divider(),
+
+                    // Theme Settings
+                    Text(
+                      t.t('themeSettings'),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    SwitchListTile(
+                      title: Text(t.t('darkMode')),
+                      value: state.isDarkMode,
+                      onChanged: (val) {
+                        ref.read(appStateProvider.notifier).toggleTheme();
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 
   Future<void> _openAddProductDialog(BuildContext context) async {
-    final nameCtrl = TextEditingController();
-    final qtyCtrl = TextEditingController();
-    final dailyCtrl = TextEditingController();
-    final timeCtrls = List.generate(4, (_) => TextEditingController());
-    final t = AppLocalizations.of(context);
-
     await showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(t.t('addNewProduct')),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                decoration: InputDecoration(labelText: t.t('productName')),
-                controller: nameCtrl,
-              ),
-              TextField(
-                decoration: InputDecoration(
-                  labelText: t.t('productQuantityRange'),
-                ),
-                controller: qtyCtrl,
-                keyboardType: TextInputType.number,
-              ),
-              TextField(
-                decoration: InputDecoration(
-                  labelText: t.t('dailyDecreaseAmount'),
-                ),
-                controller: dailyCtrl,
-                keyboardType: TextInputType.number,
-              ),
-              const SizedBox(height: 8),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text(t.t('stockControlTimes')),
-              ),
-              for (int i = 0; i < 4; i++)
-                TextField(
-                  decoration: InputDecoration(
-                    labelText: '${t.t('control')} ${i + 1}',
-                  ),
-                  controller: timeCtrls[i],
-                ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(t.t('cancel')),
-          ),
-          FilledButton(
-            onPressed: () {
-              final name = nameCtrl.text.trim();
-              final q = int.tryParse(qtyCtrl.text) ?? 0;
-              final d = int.tryParse(dailyCtrl.text) ?? 0;
-              if (name.isEmpty || q < 1 || q > 500 || d < 1 || d > 500) return;
-              final times = timeCtrls
-                  .map((c) => c.text.trim())
-                  .where((t) => t.isNotEmpty)
-                  .toList();
-              ref
-                  .read(appStateProvider.notifier)
-                  .addProduct(
-                    name: name,
-                    quantity: q,
-                    dailyDecrease: d,
-                    stockControlTimes: times,
-                  );
-              Navigator.pop(context);
-            },
-            child: Text(t.t('addProduct')),
-          ),
-        ],
-      ),
+      barrierDismissible: false,
+      builder: (context) => const AddProductDialog(),
     );
-    for (final c in [nameCtrl, qtyCtrl, dailyCtrl, ...timeCtrls]) {
-      c.dispose();
-    }
   }
 
   Future<void> _openEditProductDialog(BuildContext context, Product p) async {

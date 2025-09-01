@@ -53,18 +53,18 @@ class _RootScaffoldState extends State<_RootScaffold> {
         index: _index,
         children: const [HomePage(), ProfilePage()],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.home_outlined),
-            selectedIcon: const Icon(Icons.home),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _index,
+        selectedItemColor: Colors.black,
+        unselectedItemColor: Colors.grey,
+        onTap: (i) => setState(() => _index = i),
+        items: [
+          BottomNavigationBarItem(
+            icon: const Icon(Icons.home),
             label: AppLocalizations.of(context).t('home'),
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.person_outline),
-            selectedIcon: const Icon(Icons.person),
+          BottomNavigationBarItem(
+            icon: const Icon(Icons.person),
             label: AppLocalizations.of(context).t('profile'),
           ),
         ],
