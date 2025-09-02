@@ -28,22 +28,19 @@ class HomePage extends ConsumerWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 10,
-                  vertical: 5,
+                  vertical: 2,
                 ),
                 decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.onPrimaryContainer,
                   border: Border.all(
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.onSurface.withOpacity(0.3),
+                    color: Theme.of(context).colorScheme.outline,
                   ),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
                   '${products.length} ${t.t('entries')}',
                   style: TextStyle(
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.onSurface.withOpacity(0.6),
+                    color: Theme.of(context).colorScheme.primary,
                   ),
                 ),
               ),

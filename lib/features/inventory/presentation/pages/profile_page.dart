@@ -55,10 +55,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
                 side: BorderSide(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withOpacity(0.12),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.onSurface.withOpacity(0.12),
                 ),
               ),
               margin: const EdgeInsets.only(bottom: 16),
@@ -127,12 +126,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         decoration: BoxDecoration(
                           color: Theme.of(context).colorScheme.surfaceVariant,
                           borderRadius: BorderRadius.circular(6),
-                          border: Border.all(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onSurface
-                                .withOpacity(0.12),
-                          ),
                         ),
                         child: Row(
                           children: [
@@ -140,16 +133,20 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                             IconButton(
                               icon: const Icon(Icons.edit, size: 20),
                               padding: EdgeInsets.zero,
-                              constraints:
-                                  const BoxConstraints.tightFor(width: 36, height: 36),
+                              constraints: const BoxConstraints.tightFor(
+                                width: 36,
+                                height: 36,
+                              ),
                               onPressed: () =>
                                   _openEditProductDialog(context, product),
                             ),
                             IconButton(
                               icon: const Icon(Icons.delete, size: 20),
                               padding: EdgeInsets.zero,
-                              constraints:
-                                  const BoxConstraints.tightFor(width: 36, height: 36),
+                              constraints: const BoxConstraints.tightFor(
+                                width: 36,
+                                height: 36,
+                              ),
                               onPressed: () => ref
                                   .read(appStateProvider.notifier)
                                   .deleteProduct(product.id),
@@ -168,10 +165,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
                 side: BorderSide(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withOpacity(0.12),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.onSurface.withOpacity(0.12),
                 ),
               ),
               margin: const EdgeInsets.only(bottom: 16),
@@ -206,13 +202,29 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                           borderRadius: BorderRadius.circular(6),
                           borderSide: BorderSide.none,
                         ),
-                        fillColor: Theme.of(context).colorScheme.surface,
+                        fillColor: Theme.of(context).colorScheme.surfaceVariant,
                         filled: true,
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(6),
+                          borderSide: BorderSide(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurface
+                                .withOpacity(0.35),
+                            width: 1,
+                          ),
+                        ),
                         counterText: '',
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 12,
                         ),
+                      ),
+                      style: TextStyle(
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withOpacity(0.8),
                       ),
                       onChanged: (v) =>
                           ref.read(appStateProvider.notifier).updateNotes(v),
@@ -223,10 +235,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         Text(
                           t.t('maxCharactersSupported'),
                           style: TextStyle(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onSurface
-                                .withOpacity(0.5),
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurface.withOpacity(0.5),
                             fontSize: 12,
                           ),
                         ),
@@ -249,10 +260,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
                 side: BorderSide(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withOpacity(0.12),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.onSurface.withOpacity(0.12),
                 ),
               ),
               margin: const EdgeInsets.only(bottom: 24),
@@ -307,46 +317,42 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
 
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 10,
+                      ),
                       decoration: BoxDecoration(
                         color: Theme.of(context).colorScheme.surface,
                         borderRadius: BorderRadius.circular(6),
                         border: Border.all(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .onSurface
-                              .withOpacity(0.12),
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.onSurface.withOpacity(0.12),
                         ),
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            t.t('allowNotificationsDescription'),
-                            style: const TextStyle(fontSize: 14),
-                          ),
-                          FilledButton.tonal(
-                            style: FilledButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 8,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(6),
-                              ),
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: FilledButton.tonal(
+                          style: FilledButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
                             ),
-                            onPressed: () async {
-                              await ref
-                                  .read(appStateProvider.notifier)
-                                  .requestNotificationPermission();
-                            },
-                            child: Text(
-                              state.notifications.permissionGranted
-                                  ? t.t('permissionGranted')
-                                  : t.t('allowNotifications'),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(6),
                             ),
                           ),
-                        ],
+                          onPressed: () async {
+                            await ref
+                                .read(appStateProvider.notifier)
+                                .requestNotificationPermission();
+                          },
+                          child: Text(
+                            state.notifications.permissionGranted
+                                ? t.t('permissionGranted')
+                                : t.t('allowNotifications'),
+                          ),
+                        ),
                       ),
                     ),
 
@@ -374,19 +380,23 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                           groupValue: state.notifications.mode,
                           selected: state.notifications.mode == 'sound',
                           tileColor: state.notifications.mode == 'sound'
-                              ? Theme.of(context).colorScheme.surfaceVariant
-                              : null,
+                              ? Theme.of(context).colorScheme.secondary
+                              : Theme.of(context).colorScheme.surfaceVariant,
+                          selectedTileColor: Theme.of(context).brightness ==
+                                  Brightness.dark
+                              ? Colors.white.withOpacity(0.08)
+                              : Colors.grey.shade400,
                           dense: true,
                           visualDensity: VisualDensity.compact,
-                          contentPadding:
-                              const EdgeInsets.symmetric(horizontal: 8),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                          ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(6),
                             side: BorderSide(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurface
-                                  .withOpacity(0.12),
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurface.withOpacity(0.12),
                             ),
                           ),
                           onChanged: (value) {
@@ -409,19 +419,23 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                           groupValue: state.notifications.mode,
                           selected: state.notifications.mode == 'silent',
                           tileColor: state.notifications.mode == 'silent'
-                              ? Theme.of(context).colorScheme.surfaceVariant
-                              : null,
+                              ? Theme.of(context).colorScheme.secondary
+                              : Theme.of(context).colorScheme.surfaceVariant,
+                          selectedTileColor: Theme.of(context).brightness ==
+                                  Brightness.dark
+                              ? Colors.white.withOpacity(0.08)
+                              : Colors.grey.shade300,
                           dense: true,
                           visualDensity: VisualDensity.compact,
-                          contentPadding:
-                              const EdgeInsets.symmetric(horizontal: 8),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                          ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(6),
                             side: BorderSide(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurface
-                                  .withOpacity(0.12),
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurface.withOpacity(0.12),
                             ),
                           ),
                           onChanged: (value) {
@@ -444,19 +458,23 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                           groupValue: state.notifications.mode,
                           selected: state.notifications.mode == 'off',
                           tileColor: state.notifications.mode == 'off'
-                              ? Theme.of(context).colorScheme.surfaceVariant
-                              : null,
+                              ? Theme.of(context).colorScheme.secondary
+                              : Theme.of(context).colorScheme.surfaceVariant,
+                          selectedTileColor: Theme.of(context).brightness ==
+                                  Brightness.dark
+                              ? Colors.white.withOpacity(0.08)
+                              : Colors.grey.shade300,
                           dense: true,
                           visualDensity: VisualDensity.compact,
-                          contentPadding:
-                              const EdgeInsets.symmetric(horizontal: 8),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                          ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(6),
                             side: BorderSide(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurface
-                                  .withOpacity(0.12),
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurface.withOpacity(0.12),
                             ),
                           ),
                           onChanged: (value) {
