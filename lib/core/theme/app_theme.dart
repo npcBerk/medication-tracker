@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 /// Uygulamanın renk paleti sabitleri (@src ile hizalı)
 class AppPalette {
@@ -45,6 +46,7 @@ class AppTokens {
 class AppTheme {
   static ThemeData get light => ThemeData(
         useMaterial3: true,
+        fontFamily: GoogleFonts.inter().fontFamily,
         colorScheme: const ColorScheme(
           brightness: Brightness.light,
           primary: AppPalette.primaryLight,
@@ -190,6 +192,7 @@ class AppTheme {
 
   static ThemeData get dark => ThemeData(
         useMaterial3: true,
+        fontFamily: GoogleFonts.inter().fontFamily,
         colorScheme: const ColorScheme(
           brightness: Brightness.dark,
           primary: AppPalette.primaryDark,
