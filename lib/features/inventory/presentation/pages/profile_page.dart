@@ -46,6 +46,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 borderRadius: BorderRadius.circular(10),
               ),
               margin: const EdgeInsets.only(bottom: 16),
+              color: Theme.of(context).colorScheme.surface,
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -65,7 +66,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         const Spacer(),
                         Text(
                           '${products.length}/20 ${t.t('products')}',
-                          style: TextStyle(color: Colors.grey[600]),
+                          style: TextStyle(
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurface.withOpacity(0.6),
+                          ),
                         ),
                       ],
                     ),
@@ -74,8 +79,12 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                       width: double.infinity,
                       child: TextButton.icon(
                         style: TextButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          backgroundColor: Colors.black,
+                          foregroundColor: Theme.of(
+                            context,
+                          ).colorScheme.onPrimary,
+                          backgroundColor: Theme.of(
+                            context,
+                          ).colorScheme.primary,
                           padding: const EdgeInsets.symmetric(vertical: 12),
                         ),
                         onPressed: products.length >= 20
@@ -99,7 +108,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                           vertical: 12,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.grey[200],
+                          color: Theme.of(context).colorScheme.surface,
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Row(
@@ -131,6 +140,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 borderRadius: BorderRadius.circular(10),
               ),
               margin: const EdgeInsets.only(bottom: 16),
+              color: Theme.of(context).colorScheme.surface,
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -160,7 +170,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                           borderRadius: BorderRadius.circular(6),
                           borderSide: BorderSide.none,
                         ),
-                        fillColor: Colors.grey[200],
+                        fillColor: Theme.of(context).colorScheme.surface,
                         filled: true,
                       ),
                       onChanged: (v) =>
@@ -187,6 +197,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 borderRadius: BorderRadius.circular(10),
               ),
               margin: const EdgeInsets.only(bottom: 24),
+              color: Theme.of(context).colorScheme.surface,
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -225,7 +236,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     Text(
                       '${t.t('notificationPermissions')}\n'
                       '${t.t('enableNotificationsDescription')}',
-                      style: TextStyle(color: Colors.grey[700]),
+                      style: TextStyle(
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onSurface.withOpacity(0.7),
+                      ),
                     ),
 
                     const SizedBox(height: 8),
@@ -234,7 +249,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       decoration: BoxDecoration(
-                        color: Colors.grey[200],
+                        color: Theme.of(context).colorScheme.surface,
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Row(
@@ -378,7 +393,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     ),
                     Text(
                       t.t('showAlertsWhen'),
-                      style: TextStyle(color: Colors.grey[700]),
+                      style: TextStyle(
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onSurface.withOpacity(0.7),
+                      ),
                     ),
 
                     RadioListTile<int>(

@@ -19,9 +19,30 @@ class MedicationApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
+        colorScheme: const ColorScheme.light(
+          primary: Colors.black,
+          onPrimary: Colors.white,
+          secondary: Colors.grey,
+          onSecondary: Colors.white,
+          surface: Colors.white,
+          onSurface: Colors.black,
+          background: Colors.white,
+          onBackground: Colors.black,
+        ),
       ),
-      darkTheme: ThemeData.dark(useMaterial3: true),
+      darkTheme: ThemeData(
+        useMaterial3: true,
+        colorScheme: const ColorScheme.dark(
+          primary: Colors.white,
+          onPrimary: Colors.black,
+          secondary: Colors.grey,
+          onSecondary: Colors.black,
+          surface: Color(0xFF1E1E1E),
+          onSurface: Colors.white,
+          background: Color(0xFF121212),
+          onBackground: Colors.white,
+        ),
+      ),
       themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
       locale: Locale(language),
       supportedLocales: const [Locale('en'), Locale('tr')],
@@ -55,8 +76,10 @@ class _RootScaffoldState extends State<_RootScaffold> {
       ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _index,
-        selectedItemColor: Colors.black,
-        unselectedItemColor: Colors.grey,
+        selectedItemColor: Theme.of(context).colorScheme.primary,
+        unselectedItemColor: Theme.of(
+          context,
+        ).colorScheme.onSurface.withOpacity(0.6),
         onTap: (i) => setState(() => _index = i),
         items: [
           BottomNavigationBarItem(
