@@ -40,6 +40,16 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(
+                t.t('profileAndSettings'),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
             // Product Management Card
             Card(
               shape: RoundedRectangleBorder(
@@ -66,7 +76,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         Text(
                           t.t('productManagement'),
                           style: const TextStyle(
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w600,
                             fontSize: 16,
                           ),
                         ),
@@ -115,19 +125,31 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                           vertical: 12,
                         ),
                         decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surface,
+                          color: Theme.of(context).colorScheme.surfaceVariant,
                           borderRadius: BorderRadius.circular(6),
+                          border: Border.all(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurface
+                                .withOpacity(0.12),
+                          ),
                         ),
                         child: Row(
                           children: [
                             Expanded(child: Text(product.name)),
                             IconButton(
                               icon: const Icon(Icons.edit, size: 20),
+                              padding: EdgeInsets.zero,
+                              constraints:
+                                  const BoxConstraints.tightFor(width: 36, height: 36),
                               onPressed: () =>
                                   _openEditProductDialog(context, product),
                             ),
                             IconButton(
                               icon: const Icon(Icons.delete, size: 20),
+                              padding: EdgeInsets.zero,
+                              constraints:
+                                  const BoxConstraints.tightFor(width: 36, height: 36),
                               onPressed: () => ref
                                   .read(appStateProvider.notifier)
                                   .deleteProduct(product.id),
@@ -167,7 +189,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         Text(
                           t.t('notes'),
                           style: const TextStyle(
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w600,
                             fontSize: 16,
                           ),
                         ),
@@ -186,19 +208,36 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         ),
                         fillColor: Theme.of(context).colorScheme.surface,
                         filled: true,
+                        counterText: '',
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 12,
+                        ),
                       ),
                       onChanged: (v) =>
                           ref.read(appStateProvider.notifier).updateNotes(v),
                     ),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: Text(
-                        '${_notesCtrl.text.length}/$noteCharLimit',
-                        style: const TextStyle(
-                          color: Colors.grey,
-                          fontSize: 12,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          t.t('maxCharactersSupported'),
+                          style: TextStyle(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurface
+                                .withOpacity(0.5),
+                            fontSize: 12,
+                          ),
                         ),
-                      ),
+                        Text(
+                          '${_notesCtrl.text.length}/$noteCharLimit',
+                          style: const TextStyle(
+                            color: Colors.grey,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -231,7 +270,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         Text(
                           t.t('settings'),
                           style: const TextStyle(
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w600,
                             fontSize: 16,
                           ),
                         ),
@@ -247,7 +286,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         const SizedBox(width: 4),
                         Text(
                           t.t('notificationSettings'),
-                          style: const TextStyle(fontWeight: FontWeight.w600),
+                          style: const TextStyle(fontWeight: FontWeight.w500),
                         ),
                       ],
                     ),
@@ -268,10 +307,16 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
 
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
                       decoration: BoxDecoration(
                         color: Theme.of(context).colorScheme.surface,
                         borderRadius: BorderRadius.circular(6),
+                        border: Border.all(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSurface
+                              .withOpacity(0.12),
+                        ),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -280,7 +325,16 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                             t.t('allowNotificationsDescription'),
                             style: const TextStyle(fontSize: 14),
                           ),
-                          TextButton(
+                          FilledButton.tonal(
+                            style: FilledButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                            ),
                             onPressed: () async {
                               await ref
                                   .read(appStateProvider.notifier)
@@ -301,7 +355,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     // Notification Modes
                     Text(
                       t.t('notificationModes'),
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+                      style: const TextStyle(fontWeight: FontWeight.w500),
                     ),
 
                     const SizedBox(height: 8),
@@ -318,6 +372,23 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                           ),
                           value: 'sound',
                           groupValue: state.notifications.mode,
+                          selected: state.notifications.mode == 'sound',
+                          tileColor: state.notifications.mode == 'sound'
+                              ? Theme.of(context).colorScheme.surfaceVariant
+                              : null,
+                          dense: true,
+                          visualDensity: VisualDensity.compact,
+                          contentPadding:
+                              const EdgeInsets.symmetric(horizontal: 8),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(6),
+                            side: BorderSide(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurface
+                                  .withOpacity(0.12),
+                            ),
+                          ),
                           onChanged: (value) {
                             ref
                                 .read(appStateProvider.notifier)
@@ -336,6 +407,23 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                           ),
                           value: 'silent',
                           groupValue: state.notifications.mode,
+                          selected: state.notifications.mode == 'silent',
+                          tileColor: state.notifications.mode == 'silent'
+                              ? Theme.of(context).colorScheme.surfaceVariant
+                              : null,
+                          dense: true,
+                          visualDensity: VisualDensity.compact,
+                          contentPadding:
+                              const EdgeInsets.symmetric(horizontal: 8),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(6),
+                            side: BorderSide(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurface
+                                  .withOpacity(0.12),
+                            ),
+                          ),
                           onChanged: (value) {
                             ref
                                 .read(appStateProvider.notifier)
@@ -354,6 +442,23 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                           ),
                           value: 'off',
                           groupValue: state.notifications.mode,
+                          selected: state.notifications.mode == 'off',
+                          tileColor: state.notifications.mode == 'off'
+                              ? Theme.of(context).colorScheme.surfaceVariant
+                              : null,
+                          dense: true,
+                          visualDensity: VisualDensity.compact,
+                          contentPadding:
+                              const EdgeInsets.symmetric(horizontal: 8),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(6),
+                            side: BorderSide(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurface
+                                  .withOpacity(0.12),
+                            ),
+                          ),
                           onChanged: (value) {
                             ref
                                 .read(appStateProvider.notifier)
@@ -370,10 +475,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     // Notification Types
                     Text(
                       t.t('notificationTypes'),
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+                      style: const TextStyle(fontWeight: FontWeight.w500),
                     ),
 
                     SwitchListTile(
+                      secondary: const Icon(Icons.inventory_2, size: 18),
                       title: Text(t.t('lowStockReminders')),
                       value: state.notifications.lowStockEnabled,
                       onChanged: state.notifications.mode == 'off'
@@ -390,6 +496,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     ),
 
                     SwitchListTile(
+                      secondary: const Icon(Icons.schedule, size: 18),
                       title: Text(t.t('stockControlTimeNotifications')),
                       value: state.notifications.stockControlTimeEnabled,
                       onChanged: state.notifications.mode == 'off'
@@ -408,9 +515,15 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     const Divider(),
 
                     // Low Stock Reminders Options
-                    Text(
-                      t.t('lowStockReminders'),
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    Row(
+                      children: [
+                        const Icon(Icons.notifications_active, size: 18),
+                        const SizedBox(width: 4),
+                        Text(
+                          t.t('lowStockReminders'),
+                          style: const TextStyle(fontWeight: FontWeight.w500),
+                        ),
+                      ],
                     ),
                     Text(
                       t.t('showAlertsWhen'),
@@ -422,10 +535,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     ),
 
                     RadioListTile<int>(
-                      title: Text(
-                        t.t('oneWeekBefore'),
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
+                      title: Text(t.t('oneWeekBefore')),
                       value: 7,
                       groupValue: state.reminderDays,
                       onChanged: (value) {
@@ -460,9 +570,15 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     const Divider(),
 
                     // Language Settings
-                    Text(
-                      t.t('language'),
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    Row(
+                      children: [
+                        const Icon(Icons.language, size: 18),
+                        const SizedBox(width: 4),
+                        Text(
+                          t.t('language'),
+                          style: const TextStyle(fontWeight: FontWeight.w500),
+                        ),
+                      ],
                     ),
                     RadioListTile<String>(
                       title: Text(t.t('english')),
@@ -488,9 +604,15 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     const Divider(),
 
                     // Theme Settings
-                    Text(
-                      t.t('themeSettings'),
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    Row(
+                      children: [
+                        const Icon(Icons.wb_sunny_outlined, size: 18),
+                        const SizedBox(width: 4),
+                        Text(
+                          t.t('themeSettings'),
+                          style: const TextStyle(fontWeight: FontWeight.w500),
+                        ),
+                      ],
                     ),
                     SwitchListTile(
                       title: Text(t.t('darkMode')),
