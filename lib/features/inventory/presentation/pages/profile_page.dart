@@ -36,9 +36,12 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     final t = AppLocalizations.of(context);
 
     return Scaffold(
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
+      body: SafeArea(
+        child: ClipRect(
+          child: SingleChildScrollView(
+            physics: const ClampingScrollPhysics(),
+            padding: const EdgeInsets.all(16),
+            child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
@@ -81,12 +84,30 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                           ),
                         ),
                         const Spacer(),
-                        Text(
-                          '${products.length}/20 ${t.t('products')}',
-                          style: TextStyle(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurface.withOpacity(0.6),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 0),
+                          child: Center(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onPrimaryContainer,
+                                border: Border.all(
+                                  color: Theme.of(context).colorScheme.outline,
+                                ),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                '${products.length}/20 ${t.t('products')}',
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.primary,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       ],
@@ -96,13 +117,15 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                       width: double.infinity,
                       child: TextButton.icon(
                         style: TextButton.styleFrom(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(6),
+                          ),
                           foregroundColor: Theme.of(
                             context,
                           ).colorScheme.onPrimary,
                           backgroundColor: Theme.of(
                             context,
                           ).colorScheme.primary,
-                          padding: const EdgeInsets.symmetric(vertical: 12),
                         ),
                         onPressed: products.length >= 20
                             ? null
@@ -113,17 +136,14 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      '${t.t('yourProducts')}:',
+                      t.t('yourProducts'),
                       style: const TextStyle(fontWeight: FontWeight.w500),
                     ),
                     const SizedBox(height: 8),
                     ...products.map((product) {
                       return Container(
                         margin: const EdgeInsets.only(bottom: 8),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 12,
-                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
                         decoration: BoxDecoration(
                           color: Theme.of(context).colorScheme.surfaceVariant,
                           borderRadius: BorderRadius.circular(6),
@@ -132,7 +152,13 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                           children: [
                             Expanded(child: Text(product.name)),
                             IconButton(
-                              icon: Icon(LucideIcons.edit2, size: 20),
+                              icon: Icon(
+                                LucideIcons.edit,
+                                size: 16,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurface.withOpacity(0.5),
+                              ),
                               padding: EdgeInsets.zero,
                               constraints: const BoxConstraints.tightFor(
                                 width: 36,
@@ -142,7 +168,13 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                                   _openEditProductDialog(context, product),
                             ),
                             IconButton(
-                              icon: Icon(LucideIcons.trash2, size: 20),
+                              icon: Icon(
+                                LucideIcons.trash2,
+                                size: 16,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurface.withOpacity(0.5),
+                              ),
                               padding: EdgeInsets.zero,
                               constraints: const BoxConstraints.tightFor(
                                 width: 36,
@@ -208,10 +240,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(6),
                           borderSide: BorderSide(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onSurface
-                                .withOpacity(0.35),
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurface.withOpacity(0.35),
                             width: 1,
                           ),
                         ),
@@ -222,10 +253,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         ),
                       ),
                       style: TextStyle(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withOpacity(0.8),
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onSurface.withOpacity(0.8),
                       ),
                       onChanged: (v) =>
                           ref.read(appStateProvider.notifier).updateNotes(v),
@@ -316,43 +346,27 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
 
                     const SizedBox(height: 8),
 
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.surface,
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.onSurface.withOpacity(0.12),
+                    Align(
+                      alignment: Alignment.center,
+                      child: FilledButton.tonal(
+                        style: FilledButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(6),
+                          ),
                         ),
-                      ),
-                      child: Align(
-                        alignment: Alignment.centerRight,
-                        child: FilledButton.tonal(
-                          style: FilledButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 8,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                          ),
-                          onPressed: () async {
-                            await ref
-                                .read(appStateProvider.notifier)
-                                .requestNotificationPermission();
-                          },
-                          child: Text(
-                            state.notifications.permissionGranted
-                                ? t.t('permissionGranted')
-                                : t.t('allowNotifications'),
-                          ),
+                        onPressed: () async {
+                          await ref
+                              .read(appStateProvider.notifier)
+                              .requestNotificationPermission();
+                        },
+                        child: Text(
+                          state.notifications.permissionGranted
+                              ? t.t('permissionGranted')
+                              : t.t('allowNotifications'),
                         ),
                       ),
                     ),
@@ -383,8 +397,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                           tileColor: state.notifications.mode == 'sound'
                               ? Theme.of(context).colorScheme.secondary
                               : Theme.of(context).colorScheme.surfaceVariant,
-                          selectedTileColor: Theme.of(context).brightness ==
-                                  Brightness.dark
+                          selectedTileColor:
+                              Theme.of(context).brightness == Brightness.dark
                               ? Colors.white.withOpacity(0.08)
                               : Colors.grey.shade400,
                           dense: true,
@@ -408,6 +422,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                                 );
                           },
                         ),
+                        const SizedBox(height: 8),
                         RadioListTile<String>(
                           title: Row(
                             children: [
@@ -422,8 +437,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                           tileColor: state.notifications.mode == 'silent'
                               ? Theme.of(context).colorScheme.secondary
                               : Theme.of(context).colorScheme.surfaceVariant,
-                          selectedTileColor: Theme.of(context).brightness ==
-                                  Brightness.dark
+                          selectedTileColor:
+                              Theme.of(context).brightness == Brightness.dark
                               ? Colors.white.withOpacity(0.08)
                               : Colors.grey.shade300,
                           dense: true,
@@ -447,6 +462,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                                 );
                           },
                         ),
+                        const SizedBox(height: 8),
                         RadioListTile<String>(
                           title: Row(
                             children: [
@@ -461,8 +477,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                           tileColor: state.notifications.mode == 'off'
                               ? Theme.of(context).colorScheme.secondary
                               : Theme.of(context).colorScheme.surfaceVariant,
-                          selectedTileColor: Theme.of(context).brightness ==
-                                  Brightness.dark
+                          selectedTileColor:
+                              Theme.of(context).brightness == Brightness.dark
                               ? Colors.white.withOpacity(0.08)
                               : Colors.grey.shade300,
                           dense: true,
@@ -645,16 +661,23 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               ),
             ),
           ],
+            ),
+          ),
         ),
       ),
     );
   }
 
   Future<void> _openAddProductDialog(BuildContext context) async {
-    await showDialog(
+    await showModalBottomSheet(
       context: context,
-      barrierDismissible: false,
-      builder: (context) => const AddProductDialog(),
+      isScrollControlled: true,
+      useSafeArea: true,
+      clipBehavior: Clip.antiAlias,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (context) => const AddProductSheet(),
     );
   }
 

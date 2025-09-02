@@ -4,14 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:medication_tracker/features/inventory/application/app_state_controller.dart';
 import 'package:medication_tracker/core/localization/app_localizations.dart';
 
-class AddProductDialog extends ConsumerStatefulWidget {
-  const AddProductDialog({super.key});
+class AddProductSheet extends ConsumerStatefulWidget {
+  const AddProductSheet({super.key});
 
   @override
-  ConsumerState<AddProductDialog> createState() => _AddProductDialogState();
+  ConsumerState<AddProductSheet> createState() => _AddProductSheetState();
 }
 
-class _AddProductDialogState extends ConsumerState<AddProductDialog> {
+class _AddProductSheetState extends ConsumerState<AddProductSheet> {
   final TextEditingController _nameCtrl = TextEditingController();
   final TextEditingController _qtyCtrl = TextEditingController();
   final TextEditingController _dailyCtrl = TextEditingController();
@@ -35,39 +35,57 @@ class _AddProductDialogState extends ConsumerState<AddProductDialog> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
 
-    return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Container(
-        constraints: BoxConstraints(
-          maxWidth: MediaQuery.of(context).size.width * 0.8,
-          maxHeight: MediaQuery.of(context).size.height * 0.8,
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.only(
+          left: 16,
+          right: 16,
+          top: 8,
+          bottom: MediaQuery.of(context).viewInsets.bottom + 16,
         ),
-        padding: const EdgeInsets.all(24),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header
+              Center(
+                child: Container(
+                  width: 36,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 8),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.outline,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
               Row(
                 children: [
                   Expanded(
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Text(
                           t.t('addNewProduct'),
                           style: Theme.of(context).textTheme.headlineSmall
-                              ?.copyWith(fontWeight: FontWeight.bold),
+                              ?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                fontSize: (Theme.of(context)
+                                            .textTheme
+                                            .headlineSmall
+                                            ?.fontSize ?? 24) - 2,
+                              ),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: 10),
                         Text(
                           t.t('fillProductDetails'),
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurfaceVariant,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                fontSize: (Theme.of(context)
+                                            .textTheme
+                                            .bodyMedium
+                                            ?.fontSize ?? 14) - 1,
                               ),
                         ),
                       ],
@@ -77,21 +95,21 @@ class _AddProductDialogState extends ConsumerState<AddProductDialog> {
                     onPressed: () => Navigator.pop(context),
                     icon: Icon(LucideIcons.x),
                     style: IconButton.styleFrom(
-                      backgroundColor: Theme.of(
-                        context,
-                      ).colorScheme.surfaceVariant,
+                      backgroundColor: Theme.of(context).colorScheme.surfaceVariant,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 24),
-
-              // Product Name
+              const SizedBox(height: 16),
               Text(
                 t.t('productName'),
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      fontSize: (Theme.of(context)
+                                  .textTheme
+                                  .titleMedium
+                                  ?.fontSize ?? 16) - 1,
+                    ),
               ),
               const SizedBox(height: 8),
               TextField(
@@ -109,13 +127,15 @@ class _AddProductDialogState extends ConsumerState<AddProductDialog> {
                 autofocus: true,
               ),
               const SizedBox(height: 16),
-
-              // Product Quantity
               Text(
                 '${t.t('productQuantity')} (1-500)',
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      fontSize: (Theme.of(context)
+                                  .textTheme
+                                  .titleMedium
+                                  ?.fontSize ?? 16) - 1,
+                    ),
               ),
               const SizedBox(height: 8),
               TextField(
@@ -133,13 +153,15 @@ class _AddProductDialogState extends ConsumerState<AddProductDialog> {
                 ),
               ),
               const SizedBox(height: 16),
-
-              // Daily Decrease Amount
               Text(
                 '${t.t('dailyDecreaseAmount')} (1-500)',
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      fontSize: (Theme.of(context)
+                                  .textTheme
+                                  .titleMedium
+                                  ?.fontSize ?? 16) - 1,
+                    ),
               ),
               const SizedBox(height: 8),
               TextField(
@@ -157,8 +179,6 @@ class _AddProductDialogState extends ConsumerState<AddProductDialog> {
                 ),
               ),
               const SizedBox(height: 24),
-
-              // Stock Control Times Section
               Row(
                 children: [
                   Icon(
@@ -170,30 +190,24 @@ class _AddProductDialogState extends ConsumerState<AddProductDialog> {
                   Text(
                     t.t('stockControlTimes'),
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                          fontWeight: FontWeight.w600,
+                          fontSize: (Theme.of(context)
+                                      .textTheme
+                                      .titleMedium
+                                      ?.fontSize ?? 16) - 1,
+                        ),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
-
-              // Time inputs in 2x2 grid
               Row(
                 children: [
                   Expanded(
                     child: Column(
                       children: [
-                        _buildTimeInput(
-                          context,
-                          _timeCtrls[0],
-                          t.t('controlTime1'),
-                        ),
+                        _buildTimeInput(context, _timeCtrls[0], t.t('controlTime1')),
                         const SizedBox(height: 12),
-                        _buildTimeInput(
-                          context,
-                          _timeCtrls[2],
-                          t.t('controlTime3'),
-                        ),
+                        _buildTimeInput(context, _timeCtrls[2], t.t('controlTime3')),
                       ],
                     ),
                   ),
@@ -201,17 +215,9 @@ class _AddProductDialogState extends ConsumerState<AddProductDialog> {
                   Expanded(
                     child: Column(
                       children: [
-                        _buildTimeInput(
-                          context,
-                          _timeCtrls[1],
-                          t.t('controlTime2'),
-                        ),
+                        _buildTimeInput(context, _timeCtrls[1], t.t('controlTime2')),
                         const SizedBox(height: 12),
-                        _buildTimeInput(
-                          context,
-                          _timeCtrls[3],
-                          t.t('controlTime4'),
-                        ),
+                        _buildTimeInput(context, _timeCtrls[3], t.t('controlTime4')),
                       ],
                     ),
                   ),
@@ -221,12 +227,10 @@ class _AddProductDialogState extends ConsumerState<AddProductDialog> {
               Text(
                 t.t('notifyBeforeTimes'),
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
               ),
               const SizedBox(height: 24),
-
-              // Action Buttons
               Row(
                 children: [
                   Expanded(
