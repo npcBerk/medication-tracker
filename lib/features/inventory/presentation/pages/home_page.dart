@@ -139,8 +139,13 @@ class StockItem extends ConsumerWidget {
     final timeToShow = nextTime ?? '';
 
     return Card(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      elevation: 1,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+        side: BorderSide(
+          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.12),
+        ),
+      ),
+      elevation: 0,
       color: Theme.of(context).colorScheme.surface,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),

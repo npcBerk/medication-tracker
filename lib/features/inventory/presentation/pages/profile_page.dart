@@ -44,9 +44,16 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             Card(
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
+                side: BorderSide(
+                  color: Theme.of(context)
+                      .colorScheme
+                      .onSurface
+                      .withOpacity(0.12),
+                ),
               ),
               margin: const EdgeInsets.only(bottom: 16),
               color: Theme.of(context).colorScheme.surface,
+              elevation: 0,
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -138,9 +145,16 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             Card(
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
+                side: BorderSide(
+                  color: Theme.of(context)
+                      .colorScheme
+                      .onSurface
+                      .withOpacity(0.12),
+                ),
               ),
               margin: const EdgeInsets.only(bottom: 16),
               color: Theme.of(context).colorScheme.surface,
+              elevation: 0,
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -195,9 +209,16 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             Card(
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
+                side: BorderSide(
+                  color: Theme.of(context)
+                      .colorScheme
+                      .onSurface
+                      .withOpacity(0.12),
+                ),
               ),
               margin: const EdgeInsets.only(bottom: 24),
               color: Theme.of(context).colorScheme.surface,
+              elevation: 0,
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(

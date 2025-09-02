@@ -29,6 +29,15 @@ class MedicationApp extends ConsumerWidget {
           background: Colors.white,
           onBackground: Colors.black,
         ),
+        cardTheme: CardThemeData(
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            side: BorderSide(
+              color: Colors.black.withOpacity(0.12),
+            ),
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
       ),
       darkTheme: ThemeData(
         useMaterial3: true,
@@ -41,6 +50,15 @@ class MedicationApp extends ConsumerWidget {
           onSurface: Colors.white,
           background: Color(0xFF121212),
           onBackground: Colors.white,
+        ),
+        cardTheme: CardThemeData(
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            side: BorderSide(
+              color: Colors.white.withOpacity(0.12),
+            ),
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
       ),
       themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
