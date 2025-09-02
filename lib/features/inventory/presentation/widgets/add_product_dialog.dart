@@ -1,3 +1,4 @@
+import 'package:lucide_icons/lucide_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:medication_tracker/features/inventory/application/app_state_controller.dart';
@@ -74,7 +75,7 @@ class _AddProductDialogState extends ConsumerState<AddProductDialog> {
                   ),
                   IconButton(
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close),
+                    icon: Icon(LucideIcons.x),
                     style: IconButton.styleFrom(
                       backgroundColor: Theme.of(
                         context,
@@ -161,7 +162,7 @@ class _AddProductDialogState extends ConsumerState<AddProductDialog> {
               Row(
                 children: [
                   Icon(
-                    Icons.schedule,
+                    LucideIcons.clock3,
                     size: 20,
                     color: Theme.of(context).colorScheme.primary,
                   ),
@@ -276,7 +277,7 @@ class _AddProductDialogState extends ConsumerState<AddProductDialog> {
           horizontal: 16,
           vertical: 12,
         ),
-        suffixIcon: const Icon(Icons.schedule, size: 20),
+        suffixIcon: Icon(LucideIcons.clock3, size: 20),
       ),
       onTap: () async {
         final TimeOfDay? time = await showTimePicker(

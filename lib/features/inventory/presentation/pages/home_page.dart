@@ -1,3 +1,4 @@
+import 'package:lucide_icons/lucide_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:medication_tracker/features/inventory/application/app_state_controller.dart';
@@ -58,7 +59,7 @@ class HomePage extends ConsumerWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.inventory_2_outlined, size: 64),
+                    Icon(LucideIcons.packageOpen, size: 64),
                     const SizedBox(height: 12),
                     Text(t.t('noProductsAdded'), textAlign: TextAlign.center),
                     const SizedBox(height: 6),
@@ -121,12 +122,12 @@ class StockItem extends ConsumerWidget {
       progressColor = Colors.red;
       warningText = t.t('outOfStock');
       showWarning = true;
-      trailingWidget = const Icon(Icons.error, color: Colors.red, size: 18);
+      trailingWidget = Icon(LucideIcons.alertTriangle, color: Colors.red, size: 18);
     } else if (isLow) {
       progressColor = Colors.red;
       warningText = '${t.t('itEndsIn')} $daysUntilDepletion ${t.t('daysLeft')}';
       showWarning = true;
-      trailingWidget = const Icon(Icons.error, color: Colors.red, size: 18);
+      trailingWidget = Icon(LucideIcons.alertTriangle, color: Colors.red, size: 18);
     } else if (product.stockControlTimes.length > 1) {
       extraInfo =
           '+${product.stockControlTimes.length - 1} ${t.t('moreTimes')}';
@@ -222,7 +223,7 @@ class StockItem extends ConsumerWidget {
               Row(
                 children: [
                   Icon(
-                    Icons.access_time,
+                    LucideIcons.clock3,
                     size: 14,
                     color: Theme.of(
                       context,

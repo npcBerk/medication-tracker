@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 import 'package:medication_tracker/features/inventory/application/app_state_controller.dart';
 import 'package:medication_tracker/features/inventory/presentation/pages/home_page.dart';
 import 'package:medication_tracker/features/inventory/presentation/pages/profile_page.dart';
@@ -60,11 +61,11 @@ class _RootScaffoldState extends State<_RootScaffold> {
         onTap: (i) => setState(() => _index = i),
         items: [
           BottomNavigationBarItem(
-            icon: const Icon(Icons.home),
+            icon: Icon(LucideIcons.home),
             label: AppLocalizations.of(context).t('home'),
           ),
           BottomNavigationBarItem(
-            icon: const Icon(Icons.person),
+            icon: Icon(LucideIcons.user),
             label: AppLocalizations.of(context).t('profile'),
           ),
         ],

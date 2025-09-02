@@ -4,6 +4,7 @@ import 'package:medication_tracker/features/inventory/application/app_state_cont
 import 'package:medication_tracker/features/inventory/domain/models/product.dart';
 import 'package:medication_tracker/core/localization/app_localizations.dart';
 import 'package:medication_tracker/features/inventory/presentation/widgets/add_product_dialog.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 
 class ProfilePage extends ConsumerStatefulWidget {
   const ProfilePage({super.key});
@@ -70,7 +71,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.inbox, size: 20),
+                        Icon(LucideIcons.inbox, size: 20),
                         const SizedBox(width: 8),
                         Text(
                           t.t('productManagement'),
@@ -106,7 +107,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         onPressed: products.length >= 20
                             ? null
                             : () => _openAddProductDialog(context),
-                        icon: const Icon(Icons.add),
+                        icon: Icon(LucideIcons.plus),
                         label: Text(t.t('addProduct')),
                       ),
                     ),
@@ -131,7 +132,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                           children: [
                             Expanded(child: Text(product.name)),
                             IconButton(
-                              icon: const Icon(Icons.edit, size: 20),
+                              icon: Icon(LucideIcons.edit2, size: 20),
                               padding: EdgeInsets.zero,
                               constraints: const BoxConstraints.tightFor(
                                 width: 36,
@@ -141,7 +142,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                                   _openEditProductDialog(context, product),
                             ),
                             IconButton(
-                              icon: const Icon(Icons.delete, size: 20),
+                              icon: Icon(LucideIcons.trash2, size: 20),
                               padding: EdgeInsets.zero,
                               constraints: const BoxConstraints.tightFor(
                                 width: 36,
@@ -180,7 +181,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.note, size: 20),
+                        Icon(LucideIcons.fileText, size: 20),
                         const SizedBox(width: 8),
                         Text(
                           t.t('notes'),
@@ -275,7 +276,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.settings, size: 20),
+                        Icon(LucideIcons.settings, size: 20),
                         const SizedBox(width: 8),
                         Text(
                           t.t('settings'),
@@ -292,7 +293,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     // Notification Settings Title
                     Row(
                       children: [
-                        const Icon(Icons.notifications, size: 18),
+                        Icon(LucideIcons.bell, size: 18),
                         const SizedBox(width: 4),
                         Text(
                           t.t('notificationSettings'),
@@ -371,7 +372,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         RadioListTile<String>(
                           title: Row(
                             children: [
-                              const Icon(Icons.volume_up, size: 18),
+                              Icon(LucideIcons.volume2, size: 18),
                               const SizedBox(width: 6),
                               Text(t.t('sound')),
                             ],
@@ -410,7 +411,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         RadioListTile<String>(
                           title: Row(
                             children: [
-                              const Icon(Icons.volume_off, size: 18),
+                              Icon(LucideIcons.volumeX, size: 18),
                               const SizedBox(width: 6),
                               Text(t.t('silent')),
                             ],
@@ -449,7 +450,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         RadioListTile<String>(
                           title: Row(
                             children: [
-                              const Icon(Icons.notifications_off, size: 18),
+                              Icon(LucideIcons.bellOff, size: 18),
                               const SizedBox(width: 6),
                               Text(t.t('off')),
                             ],
@@ -497,7 +498,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     ),
 
                     SwitchListTile(
-                      secondary: const Icon(Icons.inventory_2, size: 18),
+                      secondary: Icon(LucideIcons.packageOpen, size: 18),
                       title: Text(t.t('lowStockReminders')),
                       value: state.notifications.lowStockEnabled,
                       onChanged: state.notifications.mode == 'off'
@@ -514,7 +515,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     ),
 
                     SwitchListTile(
-                      secondary: const Icon(Icons.schedule, size: 18),
+                      secondary: Icon(LucideIcons.clock3, size: 18),
                       title: Text(t.t('stockControlTimeNotifications')),
                       value: state.notifications.stockControlTimeEnabled,
                       onChanged: state.notifications.mode == 'off'
@@ -535,7 +536,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     // Low Stock Reminders Options
                     Row(
                       children: [
-                        const Icon(Icons.notifications_active, size: 18),
+                        Icon(LucideIcons.bellRing, size: 18),
                         const SizedBox(width: 4),
                         Text(
                           t.t('lowStockReminders'),
@@ -590,7 +591,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     // Language Settings
                     Row(
                       children: [
-                        const Icon(Icons.language, size: 18),
+                        Icon(LucideIcons.languages, size: 18),
                         const SizedBox(width: 4),
                         Text(
                           t.t('language'),
@@ -624,7 +625,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     // Theme Settings
                     Row(
                       children: [
-                        const Icon(Icons.wb_sunny_outlined, size: 18),
+                        Icon(LucideIcons.sunMedium, size: 18),
                         const SizedBox(width: 4),
                         Text(
                           t.t('themeSettings'),
