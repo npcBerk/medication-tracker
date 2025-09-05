@@ -82,7 +82,7 @@
   "daily": "Daily",
   "moreTimes": "more times",
   "fillProductDetails": "Fill in the product details to add it to your inventory tracking system.",
-  "notifyBeforeTimes": "You'll be notified 30 seconds before these times",
+  "notifyBeforeTimes": "You'll be notified 10 minutes before these times",
   "itEndsIn": "It ends in"
 }
 

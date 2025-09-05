@@ -51,7 +51,7 @@ class AppStateController extends StateNotifier<AppState> {
   }
 
   Future<bool> requestNotificationPermission() async {
-    final bool granted = await NotificationService().requestPermission();
+    final bool granted = await NotificationService().requestNotificationPermission();
     state = state.copyWith(
       notifications: state.notifications.copyWith(permissionGranted: granted),
     );

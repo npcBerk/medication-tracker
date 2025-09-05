@@ -1,90 +1,108 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
+import 'package:permission_handler/permission_handler.dart';
 
 class NotificationService {
   static final NotificationService _instance = NotificationService._internal();
   factory NotificationService() => _instance;
   NotificationService._internal();
 
-  final FlutterLocalNotificationsPlugin _plugin =
+  final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
       FlutterLocalNotificationsPlugin();
-  bool _initialized = false;
 
-  Future<void> init() async {
-    if (_initialized) return;
-    const AndroidInitializationSettings androidInit =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
-    const DarwinInitializationSettings iosInit = DarwinInitializationSettings();
-    const InitializationSettings initSettings = InitializationSettings(
-      android: androidInit,
-      iOS: iosInit,
-    );
-    await _plugin.initialize(initSettings);
-    tz.initializeTimeZones();
-    _initialized = true;
-  }
-
-  Future<bool> requestPermission() async {
-    final androidPlugin = _plugin
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >();
-    final granted = await androidPlugin?.requestNotificationsPermission();
-    final iosPlugin = _plugin
-        .resolvePlatformSpecificImplementation<
-          IOSFlutterLocalNotificationsPlugin
-        >();
-    if (iosPlugin != null) {
-      await iosPlugin.requestPermissions(alert: true, badge: true, sound: true);
+  Future<bool> requestNotificationPermission() async {
+    if (await Permission.notification.isGranted) {
+      return true;
     }
-    return granted ?? true;
+
+    final status = await Permission.notification.request();
+    return status.isGranted;
   }
 
-  Future<void> showInstant(int id, String title, String body) async {
-    const AndroidNotificationDetails androidDetails =
+  Future<void> initialize() async {
+    // İzin kontrolü
+    await requestNotificationPermission();
+
+    const AndroidInitializationSettings initializationSettingsAndroid =
+        AndroidInitializationSettings('@mipmap/ic_launcher');
+    const DarwinInitializationSettings initializationSettingsDarwin =
+        DarwinInitializationSettings(
+          requestAlertPermission: true,
+          requestBadgePermission: true,
+          requestSoundPermission: true,
+        );
+    const InitializationSettings initializationSettings =
+        InitializationSettings(
+          android: initializationSettingsAndroid,
+          iOS: initializationSettingsDarwin,
+        );
+    await flutterLocalNotificationsPlugin.initialize(
+      initializationSettings,
+      onDidReceiveNotificationResponse: _onNotificationTap,
+    );
+  }
+
+  void _onNotificationTap(NotificationResponse notificationResponse) {
+    print('notificationResponse: ${notificationResponse.payload}');
+  }
+
+  Future<void> showInstantNotification() async {
+    const AndroidNotificationDetails androidPlatformChannelSpecifics =
         AndroidNotificationDetails(
-          'med_channel',
-          'Medication',
-          channelDescription: 'Medication notifications',
+          'instant_channel',
+          'Instant Notification',
+          channelDescription: 'Channel for Instant Notification',
           importance: Importance.max,
           priority: Priority.high,
         );
-    const NotificationDetails details = NotificationDetails(
-      android: androidDetails,
+    const NotificationDetails platformChannelSpecifics = NotificationDetails(
+      android: androidPlatformChannelSpecifics,
     );
-    await _plugin.show(id, title, body, details);
+    await flutterLocalNotificationsPlugin.show(
+      0,
+      'Instant Notification',
+      'This is an instant notification',
+      platformChannelSpecifics,
+      payload: 'instant',
+    );
   }
 
-  Future<void> scheduleAt(
+  Future<void> scheduleNotification(
     int id,
     String title,
     String body,
-    tz.TZDateTime dateTime, {
+    DateTime dateTime, {
+    String channelId = 'scheduled_channel',
+    String channelName = 'Scheduled Notification',
+    String channelDescription = 'Channel for Scheduled Notification',
     bool playSound = true,
+    String payload = 'scheduled',
   }) async {
-    final AndroidNotificationDetails androidDetails =
+    final AndroidNotificationDetails androidPlatformChannelSpecifics =
         AndroidNotificationDetails(
-          'med_channel',
-          'Medication',
-          channelDescription: 'Medication notifications',
+          channelId,
+          channelName,
+          channelDescription: channelDescription,
           importance: Importance.max,
           priority: Priority.high,
           playSound: playSound,
         );
-    final NotificationDetails details = NotificationDetails(
-      android: androidDetails,
+    final NotificationDetails platformChannelSpecifics = NotificationDetails(
+      android: androidPlatformChannelSpecifics,
     );
-    await _plugin.zonedSchedule(
+    await flutterLocalNotificationsPlugin.zonedSchedule(
       id,
       title,
       body,
-      dateTime,
-      details,
+      tz.TZDateTime.from(dateTime, tz.local),
+      platformChannelSpecifics,
+      payload: payload,
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
       matchDateTimeComponents: DateTimeComponents.time,
     );
   }
 
-  Future<void> cancelAll() => _plugin.cancelAll();
+  Future<void> cancelAll() async {
+    await flutterLocalNotificationsPlugin.cancelAll();
+  }
 }

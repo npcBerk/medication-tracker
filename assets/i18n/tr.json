@@ -82,7 +82,7 @@
   "daily": "Günlük",
   "moreTimes": "tane daha",
   "fillProductDetails": "Ürün detaylarını doldurarak envanter takip sisteminize ekleyin.",
-  "notifyBeforeTimes": "Bu zamanlardan 30 saniye önce bildirileceksiniz",
+  "notifyBeforeTimes": "Bu zamanlardan 10 dakika önce bildirileceksiniz",
   "itEndsIn": "bitiyor"
 }
 

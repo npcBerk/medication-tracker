@@ -7,7 +7,6 @@ class NotificationPlanner {
   NotificationPlanner(this._service);
 
   Future<void> replan(AppState state) async {
-    await _service.init();
     await _service.cancelAll();
     if (!state.notifications.permissionGranted) return;
     if (state.notifications.mode == 'off') return;
@@ -37,12 +36,15 @@ class NotificationPlanner {
           if (scheduled.isBefore(now)) {
             scheduled = scheduled.add(const Duration(days: 1));
           }
-          await _service.scheduleAt(
+          await _service.scheduleNotification(
             id++,
             p.name,
             'Control time approaching ($time)',
             scheduled,
             playSound: playSound,
+            channelId: 'med_channel',
+            channelName: 'Medication',
+            channelDescription: 'Medication notifications',
           );
         }
       }
